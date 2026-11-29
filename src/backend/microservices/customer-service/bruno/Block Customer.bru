@@ -1,0 +1,11 @@
+meta {
+  name: Block Customer
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/customers/{{customerId}}/block
+  body: none
+  auth: none
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Create Customer
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/customers
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "firstName": "Ana",
+    "lastName": "Silva",
+    "email": "ana.silva@example.com",
+    "document": "529.982.247-25",
+    "customerType": "PF",
+    "street": "Rua Um",
+    "number": "100",
+    "complement": "Apto 1",
+    "neighborhood": "Centro",
+    "city": "Recife",
+    "state": "PE",
+    "zipCode": "50000-001"
+  }
+}

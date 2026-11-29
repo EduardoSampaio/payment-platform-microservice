@@ -1,0 +1,28 @@
+meta {
+  name: Update Customer
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/customers/{{customerId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "firstName": "Ana",
+    "lastName": "Silva",
+    "email": "ana.silva@example.com",
+    "document": "529.982.247-25",
+    "customerType": "PF",
+    "street": "Rua Dois",
+    "number": "200",
+    "complement": "Apto 2",
+    "neighborhood": "Boa Vista",
+    "city": "Recife",
+    "state": "PE",
+    "zipCode": "50000-002"
+  }
+}
