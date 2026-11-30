@@ -32,4 +32,15 @@ class CustomerServiceApplicationTests {
 				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}/unblock'].patch").exists());
 	}
 
+	@Test
+	void exposesActuatorHealthAndMetricsEndpoints() throws Exception {
+		mockMvc.perform(get("/actuator/health"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("UP"));
+
+		mockMvc.perform(get("/actuator/metrics"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.names").isArray());
+	}
+
 }

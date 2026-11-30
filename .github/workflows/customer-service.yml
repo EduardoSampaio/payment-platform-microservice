@@ -1,0 +1,89 @@
+name: Customer Service CI
+
+on:
+  push:
+    paths:
+      - .github/workflows/customer-service.yml
+      - src/backend/microservices/customer-service/**
+  pull_request:
+    paths:
+      - .github/workflows/customer-service.yml
+      - src/backend/microservices/customer-service/**
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build, tests, and coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend/microservices/customer-service
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: src/backend/microservices/customer-service/pom.xml
+      - name: Build, run tests, and enforce coverage
+        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+      - name: Upload JaCoCo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-service-coverage
+          path: src/backend/microservices/customer-service/target/site/jacoco/
+          if-no-files-found: warn
+
+  codeql:
+    name: CodeQL security analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    defaults:
+      run:
+        working-directory: src/backend/microservices/customer-service
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: src/backend/microservices/customer-service/pom.xml
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: manual
+      - name: Build for CodeQL analysis
+        run: ./mvnw --batch-mode --no-transfer-progress -DskipTests compile
+      - name: Analyze with CodeQL
+        uses: github/codeql-action/analyze@v3
+
+  dependency-review:
+    name: Dependency vulnerability review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
