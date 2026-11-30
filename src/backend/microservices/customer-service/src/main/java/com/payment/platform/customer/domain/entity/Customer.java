@@ -10,7 +10,10 @@ import lombok.Getter;
 import java.util.UUID;
 
 @Entity
-@Table(name = "customers")
+@Table(name = "customers", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_customers_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_customers_document", columnNames = "document")
+})
 public class Customer {
     @Getter
     @Id

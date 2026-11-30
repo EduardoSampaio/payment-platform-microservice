@@ -28,4 +28,12 @@ public record CustomerName(
     public String fullName() {
         return firstName + " " + lastName;
     }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
 }

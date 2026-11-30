@@ -26,3 +26,16 @@ body:json {
     "zipCode": "50000-001"
   }
 }
+
+script:post-response {
+  // Parse the JSON response body
+  const body = res.getBody();
+  
+  // Extract customerId (adjust the path to match your JSON structure)
+  const customerId = body.customerId; // or body.data.customer.id
+  
+  // Save as an Environment variable (persists across requests in the active environment)
+  if (customerId) {
+    bru.setEnvVar("customerId", customerId);
+  }
+}

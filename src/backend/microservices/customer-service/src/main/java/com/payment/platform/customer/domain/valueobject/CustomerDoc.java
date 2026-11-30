@@ -14,7 +14,7 @@ import java.util.Objects;
 @Embeddable
 public record CustomerDoc(
 
-        @Column(name = "document", nullable = false, unique = true, length = 14)
+        @Column(name = "document", nullable = false, length = 14)
         String document,
 
         @Enumerated(EnumType.STRING)
