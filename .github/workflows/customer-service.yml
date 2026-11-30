@@ -2,16 +2,19 @@ name: Customer Service CI
 
 on:
   push:
+    branches:
+      - main
+      - develop
     paths:
       - .github/workflows/customer-service.yml
       - src/backend/microservices/customer-service/**
   pull_request:
+    branches:
+      - main
+      - develop
     paths:
       - .github/workflows/customer-service.yml
       - src/backend/microservices/customer-service/**
-  schedule:
-    - cron: "17 3 * * 1"
-  workflow_dispatch:
 
 permissions:
   contents: read
