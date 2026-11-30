@@ -34,7 +34,7 @@ jobs:
           cache: maven
           cache-dependency-path: src/backend/microservices/customer-service/pom.xml
       - name: Build, run tests, and enforce coverage
-        run: ./mvnw --batch-mode --no-transfer-progress clean verify
+        run: bash ./mvnw --batch-mode --no-transfer-progress clean verify
       - name: Upload JaCoCo report
         if: always()
         uses: actions/upload-artifact@v4
@@ -69,7 +69,7 @@ jobs:
           languages: java-kotlin
           build-mode: manual
       - name: Build for CodeQL analysis
-        run: ./mvnw --batch-mode --no-transfer-progress -DskipTests compile
+        run: bash ./mvnw --batch-mode --no-transfer-progress -DskipTests compile
       - name: Analyze with CodeQL
         uses: github/codeql-action/analyze@v3
 
