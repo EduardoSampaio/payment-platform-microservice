@@ -1,6 +1,9 @@
 package com.payment.platform.customer.infrastructure.adapter.out.persistence;
 
 import com.payment.platform.customer.domain.entity.Customer;
+import com.payment.platform.customer.domain.exception.CustomerNotFoundException;
+import com.payment.platform.customer.domain.exception.DocumentAlreadyExistException;
+import com.payment.platform.customer.domain.exception.EmailAlreadyExistException;
 import com.payment.platform.customer.domain.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -26,7 +29,7 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
 
     @Override
     public void update(Customer customer) {
-        repository.saveAndFlush(customer);
+        repository.save(customer);
     }
 
     @Override

@@ -7,13 +7,16 @@ import com.payment.platform.customer.application.port.in.GetDetailsCustomerUseCa
 import com.payment.platform.customer.application.port.in.UnblockCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.UpdateCustomerUseCasePort;
 import com.payment.platform.customer.domain.exception.CustomerNotFoundException;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
+import java.sql.SQLException;
 import java.util.UUID;
 
 import static org.mockito.Mockito.doThrow;
@@ -97,13 +100,18 @@ class CustomerControllerTest {
 
     @Test
     void rejectsInvalidCreateRequest() throws Exception {
-        String invalidRequest = CUSTOMER_JSON.replace("\"firstName\": \"Ana\"", "\"firstName\": \" \"");
+        String invalidRequest = CUSTOMER_JSON
+                .replace("\"firstName\": \"Ana\"", "\"firstName\": \" \"")
+                .replace("\"lastName\": \"Silva\"", "\"lastName\": \" \"");
 
         mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidRequest))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").exists());
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.errors.firstName").exists())
+                .andExpect(jsonPath("$.errors.lastName").exists());
     }
 
     @Test
@@ -125,6 +133,7 @@ class CustomerControllerTest {
 
         mockMvc.perform(get(BASE_URL + "/" + CUSTOMER_ID))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Customer not found: " + CUSTOMER_ID));
     }
 
@@ -167,7 +176,60 @@ class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUSTOMER_JSON.replace("\"customerType\": \"PF\"", "\"customerType\": \"XX\"")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Unknown customer type: XX"));
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Invalid request"))
+                .andExpect(jsonPath("$.errors.general").value("Unknown customer type: XX"));
+    }
+
+    @Test
+    void returnsConflictWithFieldForDuplicateEmail() throws Exception {
+        ConstraintViolationException cause = new ConstraintViolationException(
+                "duplicate key",
+                new SQLException("duplicate key value violates unique constraint: Key (email)=(ana@example.com)"),
+                "UK_OLD_GENERATED_NAME");
+        doThrow(new DataIntegrityViolationException("constraint violation", cause))
+                .when(createCustomerUseCase)
+                .createCustomer(org.mockito.ArgumentMatchers.any(CustomerDTO.class));
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUSTOMER_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Data integrity constraint violated"))
+                .andExpect(jsonPath("$.errors.email").value("A customer with this email already exists"));
+    }
+
+    @Test
+    void returnsConflictWithFieldForDuplicateDocument() throws Exception {
+        ConstraintViolationException cause = new ConstraintViolationException(
+                "duplicate key", new SQLException("duplicate key"), "uk_customers_document");
+        doThrow(new DataIntegrityViolationException("constraint violation", cause))
+                .when(createCustomerUseCase)
+                .createCustomer(org.mockito.ArgumentMatchers.any(CustomerDTO.class));
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUSTOMER_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Data integrity constraint violated"))
+                .andExpect(jsonPath("$.errors.document").value("A customer with this document already exists"));
+    }
+
+    @Test
+    void returnsGenericConflictWhenConstraintIsUnknown() throws Exception {
+        doThrow(new DataIntegrityViolationException("constraint violation"))
+                .when(createCustomerUseCase)
+                .createCustomer(org.mockito.ArgumentMatchers.any(CustomerDTO.class));
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUSTOMER_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Data integrity constraint violated"))
+                .andExpect(jsonPath("$.errors.general").value("Customer data conflicts with an existing record"));
     }
 
     private CustomerDTO customerDTO() {

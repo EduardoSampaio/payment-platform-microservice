@@ -6,7 +6,7 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public record Email(
-        @Column(name = "email", nullable = false, unique = true, length = 50)
+        @Column(name = "email", nullable = false, length = 50)
         String email
 ) {
 

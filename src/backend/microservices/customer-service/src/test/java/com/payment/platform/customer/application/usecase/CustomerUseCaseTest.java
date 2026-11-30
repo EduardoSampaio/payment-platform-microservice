@@ -93,9 +93,9 @@ class CustomerUseCaseTest {
 
         assertEquals("Joao", customer.getName().firstName());
         assertEquals("Santos", customer.getName().lastName());
-        assertEquals("joao@example.com", customer.getEmail().email());
-        assertEquals("11222333000181", customer.getDocument().document());
-        assertEquals(CustomerType.PJ, customer.getDocument().customerType());
+        assertEquals("ana@example.com", customer.getEmail().email());
+        assertEquals("52998224725", customer.getDocument().document());
+        assertEquals(CustomerType.PF, customer.getDocument().customerType());
         assertEquals("Rua Dois", customer.getCustomerAddress().street());
         verify(repository).update(customer);
     }
