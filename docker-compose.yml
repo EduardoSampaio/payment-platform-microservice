@@ -30,6 +30,21 @@ services:
       SERVER_PORT: 8101
     ports:
       - "8101:8101"
+  accountdb:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: accountdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - accountdb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d accountdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   lgtm:
     image: grafana/otel-lgtm:latest
     container_name: otel-lgtm
@@ -43,3 +58,4 @@ services:
 
 volumes:
   customerdb_data:
+  accountdb_data:
