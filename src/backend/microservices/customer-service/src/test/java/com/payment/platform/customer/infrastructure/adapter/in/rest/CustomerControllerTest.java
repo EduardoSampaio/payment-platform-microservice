@@ -1,10 +1,8 @@
 package com.payment.platform.customer.infrastructure.adapter.in.rest;
 
 import com.payment.platform.customer.application.dto.CustomerDTO;
-import com.payment.platform.customer.application.port.in.BlockCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.CreateCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.GetDetailsCustomerUseCasePort;
-import com.payment.platform.customer.application.port.in.UnblockCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.UpdateCustomerUseCasePort;
 import com.payment.platform.customer.domain.exception.CustomerNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
@@ -55,8 +53,6 @@ class CustomerControllerTest {
     private CreateCustomerUseCasePort createCustomerUseCase;
     private GetDetailsCustomerUseCasePort getDetailsCustomerUseCase;
     private UpdateCustomerUseCasePort updateCustomerUseCase;
-    private BlockCustomerUseCasePort blockCustomerUseCase;
-    private UnblockCustomerUseCasePort unblockCustomerUseCase;
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -64,8 +60,6 @@ class CustomerControllerTest {
         createCustomerUseCase = mock(CreateCustomerUseCasePort.class);
         getDetailsCustomerUseCase = mock(GetDetailsCustomerUseCasePort.class);
         updateCustomerUseCase = mock(UpdateCustomerUseCasePort.class);
-        blockCustomerUseCase = mock(BlockCustomerUseCasePort.class);
-        unblockCustomerUseCase = mock(UnblockCustomerUseCasePort.class);
 
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
@@ -73,9 +67,7 @@ class CustomerControllerTest {
         CustomerController controller = new CustomerController(
                 createCustomerUseCase,
                 getDetailsCustomerUseCase,
-                updateCustomerUseCase,
-                blockCustomerUseCase,
-                unblockCustomerUseCase
+                updateCustomerUseCase
         );
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new CustomerExceptionHandler())
@@ -148,22 +140,6 @@ class CustomerControllerTest {
                 org.mockito.ArgumentMatchers.eq(CUSTOMER_ID),
                 org.mockito.ArgumentMatchers.any(CustomerDTO.class)
         );
-    }
-
-    @Test
-    void blocksCustomer() throws Exception {
-        mockMvc.perform(patch(BASE_URL + "/" + CUSTOMER_ID + "/block"))
-                .andExpect(status().isNoContent());
-
-        verify(blockCustomerUseCase).blockCustomer(CUSTOMER_ID);
-    }
-
-    @Test
-    void unblocksCustomer() throws Exception {
-        mockMvc.perform(patch(BASE_URL + "/" + CUSTOMER_ID + "/unblock"))
-                .andExpect(status().isNoContent());
-
-        verify(unblockCustomerUseCase).unblockCustomer(CUSTOMER_ID);
     }
 
     @Test

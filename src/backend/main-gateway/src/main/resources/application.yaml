@@ -1,3 +1,300 @@
+server:
+  port: 9999
+  compression:
+    enabled: true
+    mime-types:
+      - application/json
+      - text/plain
+      - text/html
+    min-response-size: 1024
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    reactor.netty.http.client: DEBUG
+
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
 spring:
   application:
     name: main-gateway
+  reactor:
+    context-propagation: auto
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/payment-platform
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2s
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          metrics:
+            enabled: true
+          observability:
+            enabled: true
+          httpclient:
+            connect-timeout: 5000
+            response-timeout: 30s
+            pool:
+              type: fixed
+              max-connections: 200
+              acquire-timeout: 2000
+              max-idle-time: 30s
+          filter:
+            local-response-cache:
+              enable: true
+              time-to-live: 5m
+              size: 10MB
+
+          default-filters:
+            - name: Retry
+              args:
+                retries: 3
+                methods:
+                  - GET
+                series:
+                  - SERVER_ERROR
+                exceptions:
+                  - java.io.IOException
+                  - java.util.concurrent.TimeoutException
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 1s
+                  factor: 2
+                  basedOnPreviousValue: false
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+                redis-rate-limiter.requestedTokens: 1
+
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "*"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+                allowCredentials: false
+
+          routes:
+            - id: customer-route
+              uri: http://localhost:8101
+              predicates:
+                - Path=/api/v1/customer-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: customer-service-cb
+                    statusCodes:
+                      - 500
+                      - 504
+                      - 500
+                - name: RequestSize
+                  args:
+                      maxSize: 2MB
+
+            - id: account-route
+              uri: http://localhost:8201
+              predicates:
+                - Path=/api/v1/account-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: account-service-cb
+                    statusCodes:
+                      - 500
+                      - 504
+                      - 500
+                - name: RequestSize
+                  args:
+                    maxSize: 2MB
+
+            - id: transfer-route
+              uri: http://localhost:8301
+              predicates:
+                - Path=/api/v1/transfer-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: transfer-service-cb
+                    statusCodes:
+                      - 500
+                      - 504
+                      - 500
+                - name: RequestSize
+                  args:
+                    maxSize: 2MB
+
+            - id: ledger-route
+              uri: http://localhost:8401
+              predicates:
+                - Path=/api/v1/ledger-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: ledger-service-cb
+                    statusCodes:
+                      - 500
+                      - 504
+                      - 500
+                - name: RequestSize
+                  args:
+                    maxSize: 2MB
+
+            - id: notification-route
+              uri: http://localhost:8501
+              predicates:
+                - Path=/api/v1/notification-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notification-service-cb
+                    statusCodes:
+                      - 500
+                      - 504
+                      - 500
+                - name: RequestSize
+                  args:
+                    maxSize: 2MB
+
+            - id: payment-route
+              uri: http://localhost:8601
+              predicates:
+                - Path=/api/v1/payment-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: payment-service-cb
+                    statusCodes:
+                      - 500
+                      - 504
+                      - 500
+                - name: RequestSize
+                  args:
+                    maxSize: 2MB
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway,circuitbreakers
+
+  endpoint:
+    health:
+      show-details: always
+
+    gateway:
+      enabled: true
+
+    circuitbreakers:
+      enabled: true
+
+    prometheus:
+      enabled: true
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+resilience4j.circuitbreaker:
+  instances:
+    customer-service-cb:
+      registerHealthIndicator: true
+      # Disponibiliza o estado do Circuit Breaker
+      # para integração com o Spring Boot Actuator.
+
+      slidingWindowSize: 10
+      # Quantidade de chamadas consideradas na janela
+      # de avaliação do Circuit Breaker.
+
+      minimumNumberOfCalls: 5
+      # Quantidade mínima de chamadas necessárias
+      # antes de calcular a taxa de falhas.
+
+      permittedNumberOfCallsInHalfOpenState: 3
+      # Quantidade de chamadas de teste permitidas
+      # quando o circuito estiver em HALF_OPEN.
+
+      waitDurationInOpenState: 10s
+       # Tempo que o circuito permanece OPEN antes
+      # de passar automaticamente para HALF_OPEN.
+
+      failureRateThreshold: 50
+      # Percentual de falhas necessário para abrir
+      # o circuito. Neste caso, 50%.
+
+      eventConsumerBufferSize: 10
+      # Quantidade de eventos do Circuit Breaker
+      # armazenados no buffer para consumo.
+
+    account-service-cb:
+      registerHealthIndicator: true
+      slidingWindowSize: 10
+      minimumNumberOfCalls: 5
+      permittedNumberOfCallsInHalfOpenState: 3
+      waitDurationInOpenState: 10s
+      failureRateThreshold: 50
+      eventConsumerBufferSize: 10
+
+    transfer-service-cb:
+      registerHealthIndicator: true
+      slidingWindowSize: 10
+      minimumNumberOfCalls: 5
+      permittedNumberOfCallsInHalfOpenState: 3
+      waitDurationInOpenState: 10s
+      failureRateThreshold: 50
+      eventConsumerBufferSize: 10
+
+    ledger-service-cb:
+      registerHealthIndicator: true
+      slidingWindowSize: 10
+      minimumNumberOfCalls: 5
+      permittedNumberOfCallsInHalfOpenState: 3
+      waitDurationInOpenState: 10s
+      failureRateThreshold: 50
+      eventConsumerBufferSize: 10
+    notification-service-cb:
+      registerHealthIndicator: true
+      slidingWindowSize: 10
+      minimumNumberOfCalls: 5
+      permittedNumberOfCallsInHalfOpenState: 3
+      waitDurationInOpenState: 10s
+      failureRateThreshold: 50
+      eventConsumerBufferSize: 10
+    payment-service-cb:
+      registerHealthIndicator: true
+      slidingWindowSize: 10
+      minimumNumberOfCalls: 5
+      permittedNumberOfCallsInHalfOpenState: 3
+      waitDurationInOpenState: 10s
+      failureRateThreshold: 50
+      eventConsumerBufferSize: 10

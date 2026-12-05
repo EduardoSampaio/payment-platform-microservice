@@ -36,16 +36,4 @@ public interface CustomerApi {
             @Parameter(description = "Customer ID") @PathVariable UUID customerId,
             @Valid @RequestBody CustomerDTO customerDTO
     );
-
-    @Operation(summary = "Block a customer")
-    @PatchMapping("/{customerId}/block")
-    ResponseEntity<Void> blockCustomer(
-            @Parameter(description = "Customer ID") @PathVariable UUID customerId
-    );
-
-    @Operation(summary = "Unblock a customer")
-    @PatchMapping("/{customerId}/unblock")
-    ResponseEntity<Void> unblockCustomer(
-            @Parameter(description = "Customer ID") @PathVariable UUID customerId
-    );
 }

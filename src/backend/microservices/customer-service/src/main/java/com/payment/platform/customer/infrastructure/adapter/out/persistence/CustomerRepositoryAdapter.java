@@ -31,14 +31,4 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
     public void update(Customer customer) {
         repository.save(customer);
     }
-
-    @Override
-    public void unblockCustomer(UUID id) {
-        repository.findById(id).ifPresent(customer -> { customer.unblock(); repository.saveAndFlush(customer); });
-    }
-
-    @Override
-    public void blockCustomer(UUID id) {
-       repository.findById(id).ifPresent(customer -> { customer.block(); repository.saveAndFlush(customer); });
-    }
 }

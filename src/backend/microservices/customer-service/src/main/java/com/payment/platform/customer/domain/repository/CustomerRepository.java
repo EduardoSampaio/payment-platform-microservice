@@ -9,6 +9,4 @@ public interface CustomerRepository {
     Customer create(Customer customer);
     Optional<Customer> getDetails(UUID id);
     void update(Customer customer);
-    void blockCustomer(UUID id);
-    void unblockCustomer(UUID id);
 }

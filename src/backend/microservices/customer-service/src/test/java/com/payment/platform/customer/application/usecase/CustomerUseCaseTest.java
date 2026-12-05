@@ -93,9 +93,9 @@ class CustomerUseCaseTest {
 
         assertEquals("Joao", customer.getName().firstName());
         assertEquals("Santos", customer.getName().lastName());
-        assertEquals("ana@example.com", customer.getEmail().email());
-        assertEquals("52998224725", customer.getDocument().document());
-        assertEquals(CustomerType.PF, customer.getDocument().customerType());
+        assertEquals("joao@example.com", customer.getEmail().email());
+        assertEquals("11222333000181", customer.getDocument().document());
+        assertEquals(CustomerType.PJ, customer.getDocument().customerType());
         assertEquals("Rua Dois", customer.getCustomerAddress().street());
         verify(repository).update(customer);
     }
@@ -106,45 +106,6 @@ class CustomerUseCaseTest {
         when(repository.getDetails(id)).thenReturn(Optional.empty());
 
         assertThrows(DomainException.class, () -> new UpdateCustomerUseCase(repository).updateCustomer(id, dto));
-    }
-
-    @Test
-    void blocksExistingCustomer() {
-        UUID id = customer.getId();
-        when(repository.getDetails(id)).thenReturn(Optional.of(customer));
-
-        new BlockCustomerUseCase(repository).blockCustomer(id);
-
-        assertTrue(customer.isBlocked());
-        verify(repository).update(customer);
-    }
-
-    @Test
-    void failsToBlockUnknownCustomer() {
-        UUID id = UUID.randomUUID();
-        when(repository.getDetails(id)).thenReturn(Optional.empty());
-
-        assertThrows(DomainException.class, () -> new BlockCustomerUseCase(repository).blockCustomer(id));
-    }
-
-    @Test
-    void unblocksExistingCustomer() {
-        UUID id = customer.getId();
-        customer.block();
-        when(repository.getDetails(id)).thenReturn(Optional.of(customer));
-
-        new UnblockCustomerUseCase(repository).unblockCustomer(id);
-
-        assertFalse(customer.isBlocked());
-        verify(repository).update(customer);
-    }
-
-    @Test
-    void failsToUnblockUnknownCustomer() {
-        UUID id = UUID.randomUUID();
-        when(repository.getDetails(id)).thenReturn(Optional.empty());
-
-        assertThrows(DomainException.class, () -> new UnblockCustomerUseCase(repository).unblockCustomer(id));
     }
 
     private CustomerAddress address() {

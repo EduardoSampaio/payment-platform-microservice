@@ -22,9 +22,6 @@ public class Customer {
     @Embedded
     private CustomerName name;
     @Getter
-    @Column(name = "is_blocked", nullable = false)
-    private boolean isBlocked;
-    @Getter
     @Embedded
     private Email email;
     @Getter
@@ -42,7 +39,6 @@ public class Customer {
         this.email = email;
         this.document = document;
         this.customerAddress = customerAddress;
-        this.isBlocked = false;
     }
 
     public static Customer createNewCustomer(CustomerName name, Email email, CustomerDoc document, CustomerAddress customerAddress) {
@@ -63,13 +59,5 @@ public class Customer {
 
     public void changeName(String firstName, String lastName) {
         this.name = new CustomerName(firstName, lastName);
-    }
-
-    public void block() {
-        this.isBlocked = true;
-    }
-
-    public void unblock() {
-        this.isBlocked = false;
     }
 }

@@ -3,12 +3,16 @@ package com.payment.platform.customer.application.usecase;
 import com.payment.platform.customer.application.dto.CustomerDTO;
 import com.payment.platform.customer.application.port.in.CreateCustomerUseCasePort;
 import com.payment.platform.customer.domain.repository.CustomerRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
 @Service
 public class CreateCustomerUseCase implements CreateCustomerUseCasePort {
+
+    private static final Logger logger = LoggerFactory.getLogger(CreateCustomerUseCase.class);
 
     private final CustomerRepository customerRepository;
 
@@ -18,6 +22,8 @@ public class CreateCustomerUseCase implements CreateCustomerUseCasePort {
 
     @Override
     public UUID createCustomer(CustomerDTO customerDTO) {
-        return customerRepository.create(CustomerUseCaseSupport.createCustomer(customerDTO)).getId();
+        UUID customerId = customerRepository.create(CustomerUseCaseSupport.createCustomer(customerDTO)).getId();
+        logger.info("Customer created: customerId={}", customerId);
+        return customerId;
     }
 }

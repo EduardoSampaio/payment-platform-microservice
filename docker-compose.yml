@@ -15,21 +15,36 @@ services:
       timeout: 5s
       retries: 5
 
-  customer-service:
-    image: customer-service:latest
-    build:
-      context: ./src/backend/microservices/customer-service
-      dockerfile: Dockerfile
-    depends_on:
-      customerdb:
-        condition: service_healthy
+  # customer-service:
+  #   image: customer-service:latest
+  #   build:
+  #     context: ./src/backend/microservices/customer-service
+  #     dockerfile: Dockerfile
+  #   depends_on:
+  #     customerdb:
+  #       condition: service_healthy
+  #   environment:
+  #     DATASOURCE_URL: jdbc:postgresql://customerdb:5432/customerdb
+  #     DATASOURCE_USERNAME: postgres
+  #     DATASOURCE_PASSWORD: postgres
+  #     SERVER_PORT: 8101
+  #   ports:
+  #     - "8101:8101"
+  accountdb:
+    image: postgres:16-alpine
     environment:
-      DATASOURCE_URL: jdbc:postgresql://customerdb:5432/customerdb
-      DATASOURCE_USERNAME: postgres
-      DATASOURCE_PASSWORD: postgres
-      SERVER_PORT: 8101
+      POSTGRES_DB: accountdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
-      - "8101:8101"
+      - "5433:5432"
+    volumes:
+      - accountdb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d accountdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   lgtm:
     image: grafana/otel-lgtm:latest
     container_name: otel-lgtm
@@ -40,6 +55,16 @@ services:
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+  redis:
+    image: redis:8-alpine
+    container_name: gateway-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
 
 volumes:
   customerdb_data:
+  accountdb_data:
+  redis_data:
