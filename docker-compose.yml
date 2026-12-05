@@ -15,21 +15,21 @@ services:
       timeout: 5s
       retries: 5
 
-  customer-service:
-    image: customer-service:latest
-    build:
-      context: ./src/backend/microservices/customer-service
-      dockerfile: Dockerfile
-    depends_on:
-      customerdb:
-        condition: service_healthy
-    environment:
-      DATASOURCE_URL: jdbc:postgresql://customerdb:5432/customerdb
-      DATASOURCE_USERNAME: postgres
-      DATASOURCE_PASSWORD: postgres
-      SERVER_PORT: 8101
-    ports:
-      - "8101:8101"
+  # customer-service:
+  #   image: customer-service:latest
+  #   build:
+  #     context: ./src/backend/microservices/customer-service
+  #     dockerfile: Dockerfile
+  #   depends_on:
+  #     customerdb:
+  #       condition: service_healthy
+  #   environment:
+  #     DATASOURCE_URL: jdbc:postgresql://customerdb:5432/customerdb
+  #     DATASOURCE_USERNAME: postgres
+  #     DATASOURCE_PASSWORD: postgres
+  #     SERVER_PORT: 8101
+  #   ports:
+  #     - "8101:8101"
   accountdb:
     image: postgres:16-alpine
     environment:

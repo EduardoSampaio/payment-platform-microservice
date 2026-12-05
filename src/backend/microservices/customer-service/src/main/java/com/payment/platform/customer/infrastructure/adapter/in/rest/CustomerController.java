@@ -1,10 +1,8 @@
 package com.payment.platform.customer.infrastructure.adapter.in.rest;
 
 import com.payment.platform.customer.application.dto.CustomerDTO;
-import com.payment.platform.customer.application.port.in.BlockCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.CreateCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.GetDetailsCustomerUseCasePort;
-import com.payment.platform.customer.application.port.in.UnblockCustomerUseCasePort;
 import com.payment.platform.customer.application.port.in.UpdateCustomerUseCasePort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,21 +16,15 @@ public class CustomerController implements CustomerApi {
     private final CreateCustomerUseCasePort createCustomerUseCase;
     private final GetDetailsCustomerUseCasePort getDetailsCustomerUseCase;
     private final UpdateCustomerUseCasePort updateCustomerUseCase;
-    private final BlockCustomerUseCasePort blockCustomerUseCase;
-    private final UnblockCustomerUseCasePort unblockCustomerUseCase;
 
     public CustomerController(
             CreateCustomerUseCasePort createCustomerUseCase,
             GetDetailsCustomerUseCasePort getDetailsCustomerUseCase,
-            UpdateCustomerUseCasePort updateCustomerUseCase,
-            BlockCustomerUseCasePort blockCustomerUseCase,
-            UnblockCustomerUseCasePort unblockCustomerUseCase
+            UpdateCustomerUseCasePort updateCustomerUseCase
     ) {
         this.createCustomerUseCase = createCustomerUseCase;
         this.getDetailsCustomerUseCase = getDetailsCustomerUseCase;
         this.updateCustomerUseCase = updateCustomerUseCase;
-        this.blockCustomerUseCase = blockCustomerUseCase;
-        this.unblockCustomerUseCase = unblockCustomerUseCase;
     }
 
     @Override
@@ -52,15 +44,4 @@ public class CustomerController implements CustomerApi {
         return ResponseEntity.noContent().build();
     }
 
-    @Override
-    public ResponseEntity<Void> blockCustomer(UUID customerId) {
-        blockCustomerUseCase.blockCustomer(customerId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @Override
-    public ResponseEntity<Void> unblockCustomer(UUID customerId) {
-        unblockCustomerUseCase.unblockCustomer(customerId);
-        return ResponseEntity.noContent().build();
-    }
 }

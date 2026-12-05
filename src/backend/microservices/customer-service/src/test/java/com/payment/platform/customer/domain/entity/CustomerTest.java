@@ -36,7 +36,6 @@ class CustomerTest {
         assertEquals(email, customer.getEmail());
         assertEquals(document, customer.getDocument());
         assertEquals(address, customer.getCustomerAddress());
-        assertFalse(customer.isBlocked());
     }
 
     @Test

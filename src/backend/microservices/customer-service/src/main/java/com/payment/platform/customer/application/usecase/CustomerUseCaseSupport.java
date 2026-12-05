@@ -21,9 +21,13 @@ final class CustomerUseCaseSupport {
         return Customer.createNewCustomer(
                 new CustomerName(dto.firstName(), dto.lastName()),
                 new Email(dto.email()),
-                new CustomerDoc(dto.document(), CustomerType.fromString(dto.customerType())),
+                toDocument(dto),
                 toAddress(dto)
         );
+    }
+
+    static CustomerDoc toDocument(CustomerDTO dto) {
+        return new CustomerDoc(dto.document(), CustomerType.fromString(dto.customerType()));
     }
 
     static CustomerAddress toAddress(CustomerDTO dto) {

@@ -27,9 +27,7 @@ class CustomerServiceApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.paths['/api/v1/customers'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}'].get").exists())
-				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}'].put").exists())
-				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}/block'].patch").exists())
-				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}/unblock'].patch").exists());
+				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}'].put").exists());
 	}
 
 	@Test
