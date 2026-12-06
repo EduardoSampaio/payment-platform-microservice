@@ -45,6 +45,22 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  transferdb:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: transferdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - transferdb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d transferdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   lgtm:
     image: grafana/otel-lgtm:latest
     container_name: otel-lgtm
@@ -67,4 +83,5 @@ services:
 volumes:
   customerdb_data:
   accountdb_data:
+  transferdb_data:
   redis_data:
