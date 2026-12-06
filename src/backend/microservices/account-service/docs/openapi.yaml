@@ -1,0 +1,328 @@
+openapi: 3.0.3
+info:
+  title: Account Service API
+  version: v1
+  description: REST API para abertura, consulta e gestão do ciclo de vida de contas.
+  contact:
+    name: Payment Platform
+  license:
+    name: Internal API
+servers:
+  - url: http://localhost:8201
+    description: Ambiente local
+tags:
+  - name: Accounts
+    description: Operações do ciclo de vida de contas
+paths:
+  /api/v1/accounts:
+    post:
+      tags: [Accounts]
+      operationId: openAccount
+      summary: Abre uma conta
+      description: Cria uma conta no estado PENDING_ACTIVATION.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCreate'
+            example:
+              accountNumber: "10681-2"
+              branchCode: "1234"
+              customerId: e9e733c8-7a8b-41f0-80a2-c8ae8fb89e35
+              accountType: CHECKING
+      responses:
+        '201':
+          description: Conta aberta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Já existe uma conta com o mesmo número e agência.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /api/v1/accounts/{accountId}:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    get:
+      tags: [Accounts]
+      operationId: getAccount
+      summary: Consulta uma conta pelo UUID
+      responses:
+        '200':
+          description: Conta encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/accounts/lookup:
+    get:
+      tags: [Accounts]
+      operationId: getAccountByNumberAndBranch
+      summary: Consulta uma conta pelo número e agência
+      parameters:
+        - name: accountNumber
+          in: query
+          required: true
+          description: Número da conta no formato de cinco dígitos, hífen e um dígito.
+          schema:
+            type: string
+            pattern: '^\d{5}-\d$'
+          example: "10681-2"
+        - name: branchCode
+          in: query
+          required: true
+          description: Código da agência com quatro dígitos.
+          schema:
+            type: string
+            pattern: '^\d{4}$'
+          example: "1234"
+      responses:
+        '200':
+          description: Conta encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/accounts/customer/{customerId}:
+    get:
+      tags: [Accounts]
+      operationId: getCustomerAccounts
+      summary: Lista as contas de um cliente
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          description: UUID do cliente.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Contas encontradas; retorna uma lista vazia se o cliente não tiver contas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/accounts/{accountId}/activate:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      tags: [Accounts]
+      operationId: activateAccount
+      summary: Ativa uma conta
+      responses:
+        '200':
+          description: Conta ativada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/accounts/{accountId}/block:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      tags: [Accounts]
+      operationId: blockAccount
+      summary: Bloqueia uma conta ativa
+      responses:
+        '200':
+          description: Conta bloqueada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/accounts/{accountId}/unblock:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      tags: [Accounts]
+      operationId: unblockAccount
+      summary: Desbloqueia uma conta
+      responses:
+        '200':
+          description: Conta desbloqueada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/accounts/{accountId}/close:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      tags: [Accounts]
+      operationId: closeAccount
+      summary: Encerra uma conta bloqueada
+      responses:
+        '200':
+          description: Conta encerrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      description: UUID da conta.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Requisição inválida, UUID malformado ou falha de validação.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Conta não encontrada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Operação não permitida no estado atual da conta.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    AccountCreate:
+      type: object
+      required:
+        - accountNumber
+        - branchCode
+        - customerId
+        - accountType
+      properties:
+        accountNumber:
+          type: string
+          description: Número da conta no formato de cinco dígitos, hífen e um dígito.
+          pattern: '^\d{5}-\d$'
+          example: "10681-2"
+        branchCode:
+          type: string
+          description: Código de agência com quatro dígitos.
+          pattern: '^\d{4}$'
+          example: "1234"
+        customerId:
+          type: string
+          format: uuid
+          description: UUID do cliente.
+          example: e9e733c8-7a8b-41f0-80a2-c8ae8fb89e35
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+    Account:
+      type: object
+      description: Dados da conta e seu estado atual no ciclo de vida.
+      properties:
+        accountId:
+          type: string
+          format: uuid
+        accountNumber:
+          type: string
+          example: "10681-2"
+        branchCode:
+          type: string
+          example: "1234"
+        customerId:
+          type: string
+          format: uuid
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        currency:
+          type: string
+          example: BRL
+        openedAt:
+          type: string
+          format: date-time
+          nullable: true
+        closedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AccountType:
+      type: string
+      enum: [CHECKING, SAVINGS, PAYMENT]
+    AccountStatus:
+      type: string
+      enum: [PENDING_ACTIVATION, ACTIVE, BLOCKED, CLOSED]
+    ApiError:
+      type: object
+      description: Formato padrão das respostas de erro.
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+          example: Account not found
+        validationErrors:
+          type: object
+          additionalProperties:
+            type: string
+          example: {}

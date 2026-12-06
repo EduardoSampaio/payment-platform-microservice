@@ -443,7 +443,51 @@ A transição para `COMPLETED` somente pode ocorrer depois da confirmação da e
 
 O estado `CANCELLED` poderá ser utilizado para operações canceladas antes da efetivação. Após a efetivação, uma operação não deve ser simplesmente cancelada: deverá passar por um fluxo de estorno.
 
----
+## Diagrama de sequência — Payment Service
+
+```mermaid
+sequenceDiagram
+    actor Client as Cliente
+    participant Gateway as API Gateway
+    participant Payment as Payment Service
+    participant Account as Account Service
+    participant Fraud as Fraud Service
+    participant Ledger as Ledger Service
+    participant Kafka as Apache Kafka
+    participant Notification as Notification Service
+
+    Client->>Gateway: Solicita pagamento
+    Gateway->>Payment: POST /payments
+
+    Payment->>Payment: Validar requisição
+    Payment->>Payment: Verificar idempotência
+
+    Payment->>Account: Validar conta e titularidade
+    Account-->>Payment: Conta válida
+
+    Payment->>Fraud: Solicitar análise antifraude
+    Fraud-->>Payment: Operação aprovada
+
+    Payment->>Payment: Registrar pagamento como PENDING
+
+    Payment->>Ledger: Solicitar liquidação financeira
+
+    Ledger->>Ledger: Validar saldo e concorrência
+    Ledger->>Ledger: Registrar débito e crédito
+    Ledger->>Ledger: Registrar Outbox
+
+    Ledger-->>Payment: Liquidação confirmada
+
+    Payment->>Payment: Atualizar status para COMPLETED
+    Payment->>Payment: Registrar Outbox
+
+    Payment-->>Client: Pagamento confirmado
+
+    Payment->>Kafka: Publicar PaymentCompleted
+
+    Kafka-->>Notification: Consumir evento
+    Notification->>Notification: Enviar notificações
+```
 
 ## 6. Comunicação entre microsserviços
 

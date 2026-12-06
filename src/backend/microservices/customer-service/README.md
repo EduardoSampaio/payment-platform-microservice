@@ -286,8 +286,11 @@ Com a aplicacao em execucao:
 
 - Swagger UI: `http://localhost:8101/swagger-ui.html`
 - OpenAPI JSON: `http://localhost:8101/v3/api-docs`
+- Especificacao OpenAPI versionada: [`docs/openapi.yaml`](docs/openapi.yaml)
 
-Swagger UI e OpenAPI sao gerados a partir de `CustomerApi` e dos metadados de `CustomerDTO`.
+As rotas de clientes pertencem a versao `v1` e usam o prefixo `/api/v1/customers`.
+O Swagger UI e o OpenAPI JSON sao gerados a partir de `CustomerApi` e dos
+metadados da aplicacao; a especificacao exportada e mantida em `docs/openapi.yaml`.
 
 ## Testes
 

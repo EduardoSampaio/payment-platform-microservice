@@ -1,0 +1,11 @@
+meta {
+  name: List Customer Accounts
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/accounts/customer/{{customerId}}
+  body: none
+  auth: none
+}

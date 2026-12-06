@@ -1,0 +1,77 @@
+name: Account Service CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - .github/workflows/account-service.yml
+      - src/backend/microservices/account-service/**
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - .github/workflows/account-service.yml
+      - src/backend/microservices/account-service/**
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build, tests, and coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/backend/microservices/account-service
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: src/backend/microservices/account-service/pom.xml
+      - name: Build, run tests, and enforce coverage
+        run: bash ./mvnw --batch-mode --no-transfer-progress clean verify
+      - name: Upload JaCoCo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-service-coverage
+          path: src/backend/microservices/account-service/target/site/jacoco/
+          if-no-files-found: warn
+
+  codeql:
+    name: CodeQL security analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    defaults:
+      run:
+        working-directory: src/backend/microservices/account-service
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: src/backend/microservices/account-service/pom.xml
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: manual
+      - name: Build for CodeQL analysis
+        run: bash ./mvnw --batch-mode --no-transfer-progress -DskipTests compile
+      - name: Analyze with CodeQL
+        uses: github/codeql-action/analyze@v3

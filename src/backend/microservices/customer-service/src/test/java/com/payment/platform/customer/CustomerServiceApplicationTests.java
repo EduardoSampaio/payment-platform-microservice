@@ -25,9 +25,12 @@ class CustomerServiceApplicationTests {
 	void openApiDocumentContainsVersionedCustomerRoutes() throws Exception {
 		mockMvc.perform(get("/v3/api-docs"))
 				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.info.title").value("Customer Service API"))
+				.andExpect(jsonPath("$.info.version").value("1.0.0"))
 				.andExpect(jsonPath("$.paths['/api/v1/customers'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}'].get").exists())
-				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}'].put").exists());
+				.andExpect(jsonPath("$.paths['/api/v1/customers/{customerId}'].put").exists())
+				.andExpect(jsonPath("$.paths['/api/customers']").doesNotExist());
 	}
 
 	@Test

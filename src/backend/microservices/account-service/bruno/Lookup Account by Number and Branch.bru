@@ -1,0 +1,11 @@
+meta {
+  name: Lookup Account by Number and Branch
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/{{apiVersion}}/accounts/lookup?accountNumber={{accountNumber}}&branchCode={{branchCode}}
+  body: none
+  auth: none
+}

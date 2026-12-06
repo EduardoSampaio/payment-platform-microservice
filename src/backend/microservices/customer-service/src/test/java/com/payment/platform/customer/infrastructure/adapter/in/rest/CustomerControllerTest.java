@@ -31,7 +31,7 @@ import static org.mockito.Mockito.mock;
 
 class CustomerControllerTest {
 
-    private static final String BASE_URL = "/api/v1/customers";
+    private static final String BASE_URL = CustomerApi.BASE_PATH;
     private static final UUID CUSTOMER_ID = UUID.fromString("6382caf7-ef5e-46f2-a2df-771a5c51f6a0");
     private static final String CUSTOMER_JSON = """
             {

@@ -28,14 +28,8 @@ body:json {
 }
 
 script:post-response {
-  // Parse the JSON response body
-  const body = res.getBody();
-  
-  // Extract customerId (adjust the path to match your JSON structure)
-  const customerId = body.customerId; // or body.data.customer.id
-  
-  // Save as an Environment variable (persists across requests in the active environment)
-  if (customerId) {
+  const customerId = res.getBody();
+  if (typeof customerId === "string" && customerId.length > 0) {
     bru.setEnvVar("customerId", customerId);
   }
 }

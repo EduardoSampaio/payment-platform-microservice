@@ -1,12 +1,12 @@
 package com.payment.platform.account.service.domain.entity;
 
 import com.payment.platform.account.service.domain.exceptions.DomainException;
+import com.payment.platform.account.service.domain.validators.AccountValidator;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.data.annotation.CreatedBy;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -29,7 +29,7 @@ public class Account {
     @Id
     private UUID id;
 
-    @Column(name = "account_number", nullable = false, length = 20)
+    @Column(name = "account_number", nullable = false, length = 7)
     private String accountNumber;
 
     @Column(name = "branch_code", nullable = false, length = 10)
@@ -49,13 +49,12 @@ public class Account {
     @Column(nullable = false, length = 3)
     private String currency;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Instant openedAt;
 
     @Column(nullable = true)
     private Instant closedAt;
 
-    @CreatedBy
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -72,6 +71,11 @@ public class Account {
             UUID customerId,
             AccountType accountType
     ) {
+        AccountValidator.validateAccountNumber(accountNumber);
+        AccountValidator.validateBranchCode(branchCode);
+        AccountValidator.validateCustomerId(customerId);
+        AccountValidator.validateAccountType(accountType);
+
         Account account = new Account();
 
         account.id = UUID.randomUUID();
