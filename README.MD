@@ -135,6 +135,12 @@ flowchart TB
 
 Responsável pelo gerenciamento dos clientes.
 
+Documentação detalhada:
+
+- [README do Customer Service](src/backend/microservices/customer-service/README.md)
+- [Coleção Bruno](src/backend/microservices/customer-service/bruno/README.md)
+- [Observabilidade](src/backend/microservices/customer-service/OBSERVABILITY.md)
+
 **Funcionalidades:**
 - Cadastro de clientes.
 - Atualização cadastral.
