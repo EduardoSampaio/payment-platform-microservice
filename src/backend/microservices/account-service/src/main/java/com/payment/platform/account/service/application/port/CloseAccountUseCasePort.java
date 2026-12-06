@@ -1,7 +1,9 @@
 package com.payment.platform.account.service.application.port;
 
-import com.payment.platform.account.service.application.dto.AccountChangeStatusDTO;
+import com.payment.platform.account.service.application.dto.AccountDTO;
+
+import java.util.UUID;
 
 public interface CloseAccountUseCasePort {
-    void execute(AccountChangeStatusDTO accountCloseDTO);
+    AccountDTO execute(UUID accountId);
 }

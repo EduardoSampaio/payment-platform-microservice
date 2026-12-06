@@ -1,0 +1,11 @@
+meta {
+  name: Activate Account
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/accounts/{{accountId}}/activate
+  body: none
+  auth: none
+}

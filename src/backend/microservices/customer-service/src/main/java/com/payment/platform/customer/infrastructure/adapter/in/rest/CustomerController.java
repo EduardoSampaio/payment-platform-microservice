@@ -30,7 +30,7 @@ public class CustomerController implements CustomerApi {
     @Override
     public ResponseEntity<UUID> createCustomer(CustomerDTO customerDTO) {
         UUID customerId = createCustomerUseCase.createCustomer(customerDTO);
-        return ResponseEntity.created(URI.create("/api/v1/customers/" + customerId)).body(customerId);
+        return ResponseEntity.created(URI.create(CustomerApi.BASE_PATH + "/" + customerId)).body(customerId);
     }
 
     @Override

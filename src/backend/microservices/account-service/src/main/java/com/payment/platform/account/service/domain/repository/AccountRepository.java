@@ -11,9 +11,5 @@ public interface AccountRepository {
     Optional<Account> findByAccountNumberAndBranchCode(String accountNumber, String branchCode);
     List<Account> findByCustomerId(UUID customerId);
     void openAccount(Account account);
-    void closeAccount(UUID accountId);
-    void activateAccount(UUID accountId);
-    void deactivateAccount(UUID accountId);
-    void blockAccount(UUID accountId);
-    void unblockAccount(UUID accountId);
+    void update(Account account);
 }

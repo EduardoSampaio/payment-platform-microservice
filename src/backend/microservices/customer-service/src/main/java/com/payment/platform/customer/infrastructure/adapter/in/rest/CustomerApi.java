@@ -17,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.UUID;
 
 @Tag(name = "Customers", description = "Customer management API")
-@RequestMapping("/api/v1/customers")
+@RequestMapping(CustomerApi.BASE_PATH)
 public interface CustomerApi {
+
+    String BASE_PATH = "/api/v1/customers";
 
     @Operation(summary = "Create a customer")
     @PostMapping

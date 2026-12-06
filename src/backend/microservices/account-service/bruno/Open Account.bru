@@ -1,0 +1,29 @@
+meta {
+  name: Open Account
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/accounts
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "10681-2",
+    "branchCode": "1234",
+    "customerId": "{{customerId}}",
+    "accountType": "CHECKING"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  const accountId = body.accountId;
+
+  if (accountId) {
+    bru.setEnvVar("accountId", accountId);
+  }
+}

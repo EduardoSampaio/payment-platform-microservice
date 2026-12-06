@@ -1,0 +1,11 @@
+meta {
+  name: Close Account
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/{{apiVersion}}/accounts/{{accountId}}/close
+  body: none
+  auth: none
+}
