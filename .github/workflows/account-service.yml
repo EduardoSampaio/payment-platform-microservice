@@ -90,4 +90,5 @@ jobs:
         with:
           context: src/backend/microservices/account-service
           push: false
+          load: true
           tags: account-service:ci

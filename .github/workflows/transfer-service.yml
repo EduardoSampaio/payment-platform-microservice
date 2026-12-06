@@ -90,4 +90,5 @@ jobs:
         with:
           context: src/backend/microservices/transfer-service
           push: false
+          load: true
           tags: transfer-service:ci

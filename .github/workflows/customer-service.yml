@@ -90,4 +90,5 @@ jobs:
         with:
           context: src/backend/microservices/customer-service
           push: false
+          load: true
           tags: customer-service:ci

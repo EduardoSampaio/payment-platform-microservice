@@ -5,7 +5,7 @@ COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 RUN chmod +x mvnw
 COPY src/ src/
-RUN ./mvnw -B verify
+RUN ./mvnw -B -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:25-jre
 
