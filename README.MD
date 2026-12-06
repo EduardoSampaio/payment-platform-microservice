@@ -781,13 +781,14 @@ flowchart TB
 
 ### Fase 1 — Fundação
 
-- [ ] Criar estrutura dos projetos.
-- [ ] Implementar Customer Service.
-- [ ] Implementar Account Service.
+- [x] Criar estrutura dos projetos.
+- [x] Implementar Customer Service.
+- [x] Implementar Account Service.
 - [ ] Implementar Transfer Service.
-- [ ] Configurar PostgreSQL.
-- [ ] Configurar API Gateway.
+- [x] Configurar PostgreSQL.
+- [x] Configurar API Gateway.
 - [ ] Implementar comunicação REST.
+- [ ] BFF payment-bff-core
 
 ### Fase 2 — Segurança
 
